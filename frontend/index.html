@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sai University Lost and Found Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+   <div class="brand" style="display: block; text-align: center; width: 100%; padding: 0.5rem 0 1.5rem 0;">
+  <h2 style="font-size: 1.55rem; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; width: 100%;">Sai University</h2>
+  <small style="font-size: 0.92rem; color: #cbd5e1; letter-spacing: 1.2px; display: block; margin-top: 4px;">Lost and Found Portal</small>
+</div>
+      <nav class="side-menu">
+        <button class="nav-item active" data-view="feed" onclick="switchView('feed', this)">Explore Feed</button>
+        <button class="nav-item member-link hidden" data-view="post" onclick="switchView('post', this)">Post Listing</button>
+        <button class="nav-item member-link hidden" data-view="cabinet" onclick="switchView('cabinet', this)">My Activity</button>
+        <button class="nav-item staff-link hidden" data-view="control" onclick="switchView('control', this)">Warden Console</button>
+        <button class="nav-item" id="signin-tab" data-view="access" onclick="switchView('access', this)">Sign In / Join</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p id="active-user-label">Guest Visitor</p>
+        <button id="signout-btn" class="btn-outline hidden" onclick="signOutUser()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <main class="workspace">
+      <!-- 1. EXPLORE FEED -->
+      <section id="view-feed">
+        <div class="top-banner">
+          <div>
+            <h1>Lost & Found Directory</h1>
+            <p>Search verified campus items by building, category, or date.</p>
+          </div>
+        </div>
+
+        <div class="search-panel">
+          <input type="text" id="q-keyword" placeholder="Search item title..." />
+          <select id="q-type">
+            <option value="">All Listings</option>
+            <option value="Lost">Lost Items</option>
+            <option value="Found">Found Items</option>
+          </select>
+          <select id="q-building">
+            <option value="">All Campus Buildings</option>
+            <option value="Central Library">Central Library</option>
+            <option value="Tech Lab Wing">Tech Lab Wing</option>
+            <option value="Academic Block A">Academic Block A</option>
+            <option value="Dining Hall">Dining Hall</option>
+            <option value="Indoor Arena">Indoor Arena</option>
+            <option value="Seminar Hall">Seminar Hall</option>
+            <option value="Student Lounge">Student Lounge</option>
+            <option value="Residence Hall B">Residence Hall B</option>
+            <option value="Main Reception">Main Reception</option>
+          </select>
+          <select id="q-category">
+            <option value="">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Documents">Documents</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Books">Books</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Personal">Personal</option>
+          </select>
+          <select id="q-order">
+            <option value="newest">Newest Date</option>
+            <option value="oldest">Oldest Date</option>
+          </select>
+          <button class="btn-emerald" onclick="fetchDirectory()">Apply Filter</button>
+        </div>
+
+        <div id="directory-cards" class="card-grid"></div>
+      </section>
+
+      <!-- 2. POST LISTING -->
+      <section id="view-post" class="hidden">
+        <div class="panel-box">
+          <h2>Report a Lost or Found Item</h2>
+          <p class="subtext">Our system automatically scans for matching reports upon submission.</p>
+          <form id="listing-form" class="stack-form">
+            <div class="two-col">
+              <select id="f-type" required>
+                <option value="Lost">I Lost Something</option>
+                <option value="Found">I Found Something</option>
+              </select>
+              <select id="f-category" required>
+                <option value="Electronics">Electronics</option>
+                <option value="Documents">Documents</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Books">Books</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Personal">Personal</option>
+              </select>
+            </div>
+            <input type="text" id="f-title" placeholder="Item Name (e.g., Sony Headphones)" required />
+            <div class="two-col">
+              <select id="f-building" required>
+                <option value="Central Library">Central Library</option>
+                <option value="Tech Lab Wing">Tech Lab Wing</option>
+                <option value="Academic Block A">Academic Block A</option>
+                <option value="Dining Hall">Dining Hall</option>
+                <option value="Indoor Arena">Indoor Arena</option>
+                <option value="Seminar Hall">Seminar Hall</option>
+                <option value="Student Lounge">Student Lounge</option>
+                <option value="Residence Hall B">Residence Hall B</option>
+                <option value="Main Reception">Main Reception</option>
+              </select>
+              <input type="date" id="f-date" required />
+            </div>
+            <input type="url" id="f-image" placeholder="Photo URL (Optional)" />
+            <textarea id="f-desc" rows="3" placeholder="Identifying details (color, stickers, serial marks)..." required></textarea>
+            <button type="submit" class="btn-emerald">Publish Listing</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. MY ACTIVITY -->
+      <section id="view-cabinet" class="hidden">
+        <h2>My Reported Listings</h2>
+        <div id="user-listings" class="card-grid"></div>
+        <h2 class="mt-2">My Recovery Claims</h2>
+        <div id="user-claims" class="card-grid"></div>
+      </section>
+
+      <!-- 4. WARDEN CONSOLE (ADMIN) -->
+      <section id="view-control" class="hidden">
+        <h2>Warden Recovery Console</h2>
+        <div id="kpi-strip" class="kpi-row"></div>
+        <h3 class="mt-2">Pending & Past Claims</h3>
+        <div id="warden-claims" class="card-grid"></div>
+      </section>
+
+      <!-- 5. SIGN IN / REGISTER -->
+      <section id="view-access" class="hidden">
+        <div class="split-auth">
+          <div class="panel-box">
+            <h2>Member Sign In</h2>
+            <form id="signin-form" class="stack-form">
+              <input type="email" id="in-email" placeholder="Sai University Email" required />
+              <input type="password" id="in-pass" placeholder="Password" required />
+              <button type="submit" class="btn-emerald">Enter Portal</button>
+            </form>
+            <div class="demo-note">
+              <strong> Student:</strong> phanikumar.j1996@gmail.com / sai2026<br/>
+              <strong> Warden:</strong> warden@saiuniversity.edu.in / sai2026
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h2>New Student Registration</h2>
+            <form id="signup-form" class="stack-form">
+              <input type="text" id="up-name" placeholder="Full Name" required />
+              <input type="email" id="up-email" placeholder="University Email" required />
+              <input type="password" id="up-pass" placeholder="Create Password" required />
+              <button type="submit" class="btn-dark">Register Account</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Claim Modal -->
+  <div id="claim-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Submit Ownership Claim</h3>
+      <p id="modal-item-title" class="subtext"></p>
+      <textarea id="claim-proof-input" rows="3" placeholder="Provide specific proof (e.g., wallpaper, keychain, ID number)..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-outline-dark" onclick="closeClaimModal()">Cancel</button>
+        <button class="btn-emerald" onclick="confirmClaim()">Send Claim</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
