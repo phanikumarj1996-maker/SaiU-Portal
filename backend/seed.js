@@ -1,3 +1,5 @@
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
@@ -13,7 +15,7 @@ const seedSaiTrack = async () => {
     const pw = await bcrypt.hash('sai2026', 10);
 
     const warden = await User.create({
-      name: 'Phani Kumar (Admin)',
+      name: 'Admin',
       email: 'warden@saiuniversity.edu.in',
       password: pw,
       role: 'admin'

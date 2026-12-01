@@ -8,7 +8,9 @@ function syncSessionUI() {
   document.querySelectorAll('.staff-link').forEach(el => el.classList.toggle('hidden', account?.role !== 'admin'));
   document.getElementById('signin-tab').classList.toggle('hidden', !!account);
   document.getElementById('signout-btn').classList.toggle('hidden', !account);
-  document.getElementById('active-user-label').textContent = account ? `${account.name} (${account.role})` : 'Guest Visitor';
+  document.getElementById('active-user-label').textContent = account
+    ? (account.role === 'admin' ? 'Admin' : `${account.name} (${account.role})`)
+    : 'Guest Visitor';
 }
 
 window.switchView = (viewName, btnEl = null) => {
@@ -169,6 +171,7 @@ window.removeClaim = async (id) => {
     alert(err.message);
   }
 };
+
 async function loadWardenConsole() {
   const items = await sendRequest('/items');
   const claims = await sendRequest('/claims');
